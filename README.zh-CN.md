@@ -76,6 +76,21 @@ node bin/forma-cli.mjs eval --strict --critique --scene --unit mm \
 
 ---
 
+## 消融实验（DeepSeek 1214 Flash）
+
+我们在 **DeepSeek 1214 Flash** 上针对 300 mm 企业号航空母舰（USS Enterprise CVN-65）STL 建模任务做了对照消融实验（使用 `forma-3d-skill` vs. 纯手写 Python `numpy` + `matplotlib`）：
+
+| 指标 | 使用 `forma-3d-skill` | 纯手写 Python 基线 |
+|---|---|---|
+| **收敛迭代次数** | **2 次** | 4 次 |
+| **产出形态** | **1 个一体打印单体 STL**（1,532 面，76.7 KB） | 14 个分件粘接 STL（364 面，19.4 KB） |
+| **代码量** | **4.2 KB**（`Forma-Pipe`） | 7.5 KB + 2.0 KB 渲染脚本 |
+| **工艺质量门** | `--critique` 自动定位并修复 27 项问题 | 无（仅手写水密自检） |
+
+完整英文实验报告、四视图对比图、源码与 STL 产物见 [`benchmarks/ablation-carrier/REPORT.md`](benchmarks/ablation-carrier/REPORT.md)。
+
+---
+
 ## 目录结构
 
 ```text
@@ -85,9 +100,11 @@ forma-3d-skill/
 ├── README.zh-CN.md        # 简体中文说明文档
 ├── LICENSE                # GPL-3.0-or-later 许可证
 ├── package.json           # 声明 `forma-3d` 依赖
-└── bin/
-    ├── forma-cli.mjs      # 跨平台加固版 Forma CLI 包装器
-    └── sketch2forma.mjs   # 零依赖 2D 线稿/剪影 -> Forma-Pipe 转换器
+├── bin/
+│   ├── forma-cli.mjs      # 跨平台加固版 Forma CLI 包装器
+│   └── sketch2forma.mjs   # 零依赖 2D 线稿/剪影 -> Forma-Pipe 转换器
+└── benchmarks/
+    └── ablation-carrier/  # DeepSeek 1214 Flash 消融实验报告、渲染图与 STL 产物
 ```
 
 ---

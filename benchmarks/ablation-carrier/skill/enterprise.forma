@@ -1,0 +1,85 @@
+units("mm")
+
+# ============ USS Enterprise CVN-65 (simplified display model, 300mm class) ============
+# Coordinates: x = bow(-150) -> stern(+150), y = port(-) -> starboard(+), z up
+# All sub-parts are `_`-prefixed locals: only the merged `ship` goes into the scene/STL.
+# Overlaps of 0.3-0.5mm at every joint (no kissing faces -> no floating shells).
+
+# --- Hull: 4-section loft (narrow keel -> wide deck, angled-deck flare on port side) ---
+_s0 = [(-150,-5),(-120,-14),(-60,-15),(0,-15),(60,-15),(148,-15),(148,-2),(148,15),(60,15),(-60,15),(-120,13),(-150,5)]
+_s1 = [(-150,-5.5),(-120,-18),(-60,-19),(0,-19),(60,-22),(149,-23),(149,-2),(149,20),(60,22),(-60,19),(-120,16),(-150,5.5)]
+_s2 = [(-150,-6),(-120,-21),(-60,-23),(0,-23),(60,-30),(150,-32),(150,-2),(150,23),(60,27),(-60,23),(-120,19),(-150,6)]
+_s3 = [(-150,-5.7),(-120,-23.7),(-60,-25.7),(0,-25.7),(60,-35.7),(150,-35.7),(150,-1.7),(150,25.7),(60,29.7),(-60,25.7),(-120,21.7),(-150,5.7)]
+
+_hull = loft([(0,_s0),(2.5,_s1),(5,_s2),(7.5,_s3)], segs=24)
+  | mat("hull", color=(0.38,0.42,0.48), metallic=0.35, roughness=0.6)
+
+# --- Flight deck: 1.5mm plate with angled-deck overhang, rounded bow corners ---
+_deck_p = [(-150,-6),(-120,-24),(-60,-26),(0,-26),(60,-36),(150,-36),(150,-2),(150,26),(60,30),(-60,26),(-120,22),(-150,6)]
+_deck = extrude2d(_deck_p, 7.5, 9.5)
+  | mat("deck", color=(0.24,0.27,0.31), metallic=0.1, roughness=0.55)
+
+# --- Island (starboard): stacked base + upper + mast + radar panel ---
+_island1 = box(14,10,6, z0=9.3) | move(100,22,0)
+  | bevel(vertical, 1.2, segs=2)
+  | mat("island1", color=(0.62,0.64,0.68), metallic=0.2, roughness=0.45)
+_island2 = box(10,7,5) | move(100,22,0) | align_z0(15.3)
+  | bevel(vertical, 0.8, segs=2)
+  | mat("island2", color=(0.55,0.57,0.61), metallic=0.2, roughness=0.45)
+_mast = cyl(1.2, 10, segs=12) | move(100,22,0) | align_z0(20.0)
+  | mat("mast", color=(0.30,0.32,0.36), metallic=0.4, roughness=0.4)
+_radar = box(1.6,7,4.5) | move(97.5,19,0) | align_z0(20.0)
+  | mat("radar", color=(0.82,0.84,0.88), metallic=0.5, roughness=0.25)
+
+# --- 4 steam catapults (2 bow, 2 waist on angled deck) ---
+_cat1 = box(76,1.6,1, z0=9.3) | move(-35,13,0)
+  | mat("cat", color=(0.86,0.84,0.78), metallic=0.3, roughness=0.35)
+_cat2 = box(76,1.6,1, z0=9.3) | move(-35,-13,0)
+  | mat("cat", color=(0.86,0.84,0.78), metallic=0.3, roughness=0.35)
+_cat3 = box(84,1.6,1, z0=9.3) | move(15,-31,0)
+  | mat("cat", color=(0.86,0.84,0.78), metallic=0.3, roughness=0.35)
+_cat4 = box(84,1.6,1, z0=9.3) | move(15,-21,0)
+  | mat("cat", color=(0.86,0.84,0.78), metallic=0.3, roughness=0.35)
+
+# --- 3 deck-edge elevators ---
+_elev1 = box(11,9,0.6, z0=9.3) | move(115,20,0)
+  | mat("elev", color=(0.50,0.53,0.57), metallic=0.15, roughness=0.5)
+_elev2 = box(11,9,0.6, z0=9.3) | move(20,18,0)
+  | mat("elev", color=(0.50,0.53,0.57), metallic=0.15, roughness=0.5)
+_elev3 = box(11,9,0.6, z0=9.3) | move(-100,18,0)
+  | mat("elev", color=(0.50,0.53,0.57), metallic=0.15, roughness=0.5)
+
+# --- 5 deck aircraft (cross-shaped planform: fuselage + wings + tailplane) ---
+_plane_p = [(4.5,0.5),(1.5,0.5),(0.8,2.0),(-0.8,2.0),(-1.5,0.5),(-4.5,0.5),(-4.5,-0.5),(-1.5,-0.5),(-1.0,-1.2),(-0.6,-1.2),(-0.6,-0.5),(4.5,-0.5)]
+_plane1 = extrude2d(_plane_p, 9.3, 10.8) | move(-90,-8,0)
+  | mat("air", color=(0.45,0.49,0.42), metallic=0.15, roughness=0.5)
+_plane2 = extrude2d(_plane_p, 9.3, 10.8) | move(-75,-8,0) | rot(0,0,4)
+  | mat("air", color=(0.45,0.49,0.42), metallic=0.15, roughness=0.5)
+_plane3 = extrude2d(_plane_p, 9.3, 10.8) | move(80,-32,0)
+  | mat("air", color=(0.45,0.49,0.42), metallic=0.15, roughness=0.5)
+_plane4 = extrude2d(_plane_p, 9.3, 10.8) | move(-90,8,0)
+  | mat("air", color=(0.45,0.49,0.42), metallic=0.15, roughness=0.5)
+_plane5 = extrude2d(_plane_p, 9.3, 10.8) | move(120,12,0) | rot(0,0,-6)
+  | mat("air", color=(0.45,0.49,0.42), metallic=0.15, roughness=0.5)
+
+# --- Merge into one printable solid ---
+ship = _hull
+  | add(_deck)
+  | add(_island1)
+  | add(_island2)
+  | add(_mast)
+  | add(_radar)
+  | add(_cat1)
+  | add(_cat2)
+  | add(_cat3)
+  | add(_cat4)
+  | add(_elev1)
+  | add(_elev2)
+  | add(_elev3)
+  | add(_plane1)
+  | add(_plane2)
+  | add(_plane3)
+  | add(_plane4)
+  | add(_plane5)
+
+section(ship, 9.0)

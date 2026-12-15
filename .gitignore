@@ -1,7 +1,7 @@
 # Dependencies
 node_modules/
 
-# Generated 3D models, renders, and scratch scripts
+# Generated 3D models, renders, and scratch scripts (keep curated benchmarks/)
 *.stl
 *.glb
 *.obj
@@ -14,6 +14,8 @@ node_modules/
 *.jpeg
 *.svg
 *.forma
+!benchmarks/
+!benchmarks/**
 
 # OS & editor files
 .DS_Store

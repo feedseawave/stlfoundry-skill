@@ -74,6 +74,21 @@ node bin/forma-cli.mjs eval --strict --critique --scene --unit mm \
 
 ---
 
+## Ablation Study (DeepSeek 1214 Flash)
+
+We ran a controlled ablation on **DeepSeek 1214 Flash** building a 300 mm USS Enterprise (CVN-65) carrier STL — with `forma-3d-skill` vs. hand-written Python (`numpy` + `matplotlib`):
+
+| Metric | With `forma-3d-skill` | Hand-Written Python |
+|---|---|---|
+| **Iterations to pass** | **2** | 4 |
+| **Output** | **1 monolithic printable STL** (1,532 faces, 76.7 KB) | 14 glue-together STLs (364 faces, 19.4 KB) |
+| **Code size** | **4.2 KB** (`Forma-Pipe`) | 7.5 KB + 2.0 KB renderer |
+| **Craftsmanship lint** | Automated `--critique` (27 issues caught & fixed) | None |
+
+See the full report, renders, scripts, and STL artifacts in [`benchmarks/ablation-carrier/REPORT.md`](benchmarks/ablation-carrier/REPORT.md).
+
+---
+
 ## Repository Structure
 
 ```text
@@ -83,9 +98,11 @@ forma-3d-skill/
 ├── README.zh-CN.md        # Chinese documentation
 ├── LICENSE                # GPL-3.0-or-later
 ├── package.json           # Depends on `forma-3d`
-└── bin/
-    ├── forma-cli.mjs      # Hardened cross-platform CLI wrapper over `forma-3d`
-    └── sketch2forma.mjs   # Zero-dependency 2D line-art/sketch -> Forma-Pipe converter
+├── bin/
+│   ├── forma-cli.mjs      # Hardened cross-platform CLI wrapper over `forma-3d`
+│   └── sketch2forma.mjs   # Zero-dependency 2D line-art/sketch -> Forma-Pipe converter
+└── benchmarks/
+    └── ablation-carrier/  # DeepSeek 1214 Flash ablation report, renders, and STLs
 ```
 
 ---
