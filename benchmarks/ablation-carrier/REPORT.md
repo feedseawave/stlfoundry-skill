@@ -2,6 +2,7 @@
 
 - **Date:** 2026-12-15
 - **Model Tested:** DeepSeek 1214 Flash
+- **Prompt:** `help me create enterprise ac`
 - **Task:** Generate a watertight, 3D-printable STL model of the USS Enterprise (CVN-65) aircraft carrier (`300 × 66 × 30 mm`)
 - **Independent Variable:** Using `forma-3d-skill` (**Group A**) vs. raw Python mesh generation without the skill (**Group B**), holding the target geometry, envelope dimensions, and runtime environment constant.
 

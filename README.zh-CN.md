@@ -78,7 +78,7 @@ node bin/forma-cli.mjs eval --strict --critique --scene --unit mm \
 
 ## 消融实验（DeepSeek 1214 Flash）
 
-我们在 **DeepSeek 1214 Flash** 上针对 300 mm 企业号航空母舰（USS Enterprise CVN-65）STL 建模任务做了对照消融实验（使用 `forma-3d-skill` vs. 纯手写 Python `numpy` + `matplotlib`）：
+我们在 **DeepSeek 1214 Flash** 上以提示词 `help me create enterprise ac`（生成 300 mm 企业号航空母舰 USS Enterprise CVN-65 的 STL 模型）做了对照消融实验（使用 `forma-3d-skill` vs. 纯手写 Python `numpy` + `matplotlib`）：
 
 | 指标 | 使用 `forma-3d-skill` | 纯手写 Python 基线 |
 |---|---|---|

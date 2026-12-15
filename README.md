@@ -76,7 +76,7 @@ node bin/forma-cli.mjs eval --strict --critique --scene --unit mm \
 
 ## Ablation Study (DeepSeek 1214 Flash)
 
-We ran a controlled ablation on **DeepSeek 1214 Flash** building a 300 mm USS Enterprise (CVN-65) carrier STL — with `forma-3d-skill` vs. hand-written Python (`numpy` + `matplotlib`):
+We ran a controlled ablation on **DeepSeek 1214 Flash** with the prompt `help me create enterprise ac` (building a 300 mm USS Enterprise CVN-65 carrier STL) — with `forma-3d-skill` vs. hand-written Python (`numpy` + `matplotlib`):
 
 | Metric | With `forma-3d-skill` | Hand-Written Python |
 |---|---|---|
