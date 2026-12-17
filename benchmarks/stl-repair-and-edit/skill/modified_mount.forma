@@ -1,0 +1,13 @@
+units("mm")
+
+# Group A (skill), Phase 2: boolean union of repaired_scan.stl with a 50x50x4 mm R4 baseplate
+# Baseplate has R4 vertical corner fillets and 4x M4 through-holes (r=2.2 mm at (+-18, +-18))
+# Note: helper parts use the '_' prefix so --scene exports only 'mount' into the STL
+_body = load("repaired_scan.stl") | remesh(voxel_size=1.2) | align_z0(0)
+
+_base = box(50, 50, 4, z0=0)
+  | bevel(vertical, 4, segs=8)
+  | cut(cyl(2.2, 8, segs=48), at=[(18, 18, 2), (-18, 18, 2), (-18, -18, 2), (18, -18, 2)])
+
+mount = _base | add(_body)
+mount

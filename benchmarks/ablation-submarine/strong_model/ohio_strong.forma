@@ -1,0 +1,113 @@
+units("mm")
+
+# ============ Ohio-class SSBN — Strong-Model Reference (300mm class) ============
+# x = bow(-150) -> stern(+150), y = port(-) -> starboard(+), z up
+# Axis at z=16 (4mm ground clearance above bed); supported by two slim display cradles
+# leaving the full lower hull profile and 7-blade stern propeller completely unobstructed.
+
+H_Z = 16.0
+
+# 1. Hull: smooth closed revolve (ends cleanly at r=0 -> zero open-profile warnings)
+_hull = revolve([
+  (0.0, -150.0), (2.2, -148.5), (5.5, -142.0), (8.8, -130.0), (10.8, -112.0),
+  (11.8, -88.0), (12.0, -60.0), (12.0, 0.0), (12.0, 52.0), (11.3, 76.0),
+  (9.8, 100.0), (7.2, 122.0), (4.2, 138.0), (1.8, 149.0), (0.0, 150.0)
+], segs=36)
+  | rot(0, 90, 0)
+  | move(0, 0, H_Z)
+  | mat("hull", color=(0.24, 0.27, 0.31), metallic=0.22, roughness=0.52)
+
+# 2. Missile deck hump (turtleback): tapered loft sunk solidly into upper hull arc (zero overhang)
+_hump = loft([
+  (24.5, [(-38, -4.8), (62, -4.4), (74, -2.8), (74, 2.8), (62, 4.4), (-38, 4.8)]),
+  (27.6, [(-34, -4.6), (60, -4.2), (70, -2.5), (70, 2.5), (60, 4.2), (-34, 4.6)]),
+  (30.4, [(-26, -3.5), (56, -3.2), (64, -1.8), (64, 1.8), (56, 3.2), (-26, 3.5)]),
+], segs=16)
+  | mat("hump", color=(0.33, 0.36, 0.41), metallic=0.20, roughness=0.48)
+
+# 24 Trident II SLBM missile hatch caps (2 rows x 12 along turtleback deck)
+_hatch = cyl(1.15, 0.7, segs=16, z0=30.0)
+  | mat("hatch", color=(0.46, 0.50, 0.56), metallic=0.30, roughness=0.42)
+_hatch_pos = [(-18 + 6.5 * i, -1.8, 0) for i in range(12)]
+_hatch_pos2 = [(-18 + 6.5 * i, 1.8, 0) for i in range(12)]
+
+# 3. Conning tower (sail): hydrodynamic teardrop + fairwater diving planes + mast array
+_sail = extrude2d([
+  (-48, 0.0), (-53, -1.9), (-61, -3.4), (-71, -3.7), (-78, -2.4),
+  (-78, 2.4), (-71, 3.7), (-61, 3.4), (-53, 1.9)
+], 25.0, 38.5)
+  | bevel(vertical, 0.7, segs=2)
+  | bevel(top_rim, 0.2, segs=1)
+  | mat("sail", color=(0.56, 0.59, 0.64), metallic=0.25, roughness=0.42)
+
+# Fairwater (sail-mounted) diving planes (signature Ohio-class feature)
+_fair_planes = box(5.5, 16.0, 1.2, at=(-62, 0, 34.0))
+  | bevel(vertical, 0.6, segs=2)
+  | mat("fin", color=(0.52, 0.55, 0.60), metallic=0.25, roughness=0.45)
+
+# Periscope & communications masts atop sail
+_mast1 = cyl(0.75, 6.5, segs=16, z0=38.0) | move(-60, 0, 0)
+  | mat("mast", color=(0.76, 0.78, 0.82), metallic=0.75, roughness=0.25)
+_mast2 = cyl(0.55, 4.5, segs=16, z0=38.0) | move(-64, 0, 0)
+  | mat("mast", color=(0.76, 0.78, 0.82), metallic=0.75, roughness=0.25)
+
+# 4. Cruciform stern stabilizers (embedded solidly into tail cone; zero floating shells)
+_rudder_top = extrude2d([(0, 0), (24, 0), (19, 11.5), (5, 11.5)], -0.8, 0.8)
+  | rot(90, 0, 0)
+  | move(114, 0, 18.0)
+  | mat("fin", color=(0.52, 0.55, 0.60), metallic=0.25, roughness=0.45)
+
+_rudder_bot = extrude2d([(0, 0), (20, 0), (16, 8.5), (4, 8.5)], -0.8, 0.8)
+  | rot(-90, 0, 0)
+  | move(118, 0, 14.0)
+  | mat("fin", color=(0.52, 0.55, 0.60), metallic=0.25, roughness=0.45)
+
+# Port & starboard stern horizontal dive planes (single through-spar for clean union)
+_stern_planes = extrude2d([(0, -11.5), (12, -11.5), (20, -2.5), (20, 2.5), (12, 11.5), (0, 11.5)], 15.3, 16.7)
+  | move(118, 0, 0)
+  | mat("fin", color=(0.52, 0.55, 0.60), metallic=0.25, roughness=0.45)
+
+# 5. 7-blade brass propeller + spinner cone (unobstructed at stern x=150)
+_hub = cone(1.6, 0.6, 8.5)
+  | rot(0, 90, 0)
+  | move(149.5, 0, H_Z)
+  | mat("brass", color=(0.82, 0.67, 0.30), metallic=0.82, roughness=0.25)
+
+_blade_raw = box(1.2, 4.6, 1.8, at=(0, 3.0, 0))
+  | rot(24, 0, 0)
+  | mat("brass", color=(0.82, 0.67, 0.30), metallic=0.82, roughness=0.25)
+_blades = union([_blade_raw | rot(k * 360 / 7, 0, 0) for k in range(7)])
+  | move(150.2, 0, H_Z)
+
+# 6. Two slim museum display cradles + narrow connecting rail (clean bed contact, full hull & prop visible)
+_cradle_a = box(9.0, 22.0, 11.5, z0=0) | move(-72, 0, 0)
+  | bevel(vertical, 1.5, segs=2)
+  | mat("stand", color=(0.68, 0.56, 0.42), metallic=0.10, roughness=0.58)
+_cradle_b = box(9.0, 22.0, 11.5, z0=0) | move(55, 0, 0)
+  | bevel(vertical, 1.5, segs=2)
+  | mat("stand", color=(0.68, 0.56, 0.42), metallic=0.10, roughness=0.58)
+_rail = box(142.0, 12.0, 3.2, z0=0) | move(-8.5, 0, 0)
+  | bevel(vertical, 2.0, segs=2)
+  | bevel(top_rim, 0.5, segs=1)
+  | mat("stand", color=(0.68, 0.56, 0.42), metallic=0.10, roughness=0.58)
+
+# 7. Merge everything into ONE monolithic, watertight, 3D-printable solid
+sub = _hull
+  | add(_hump)
+  | add(_hatch, at=_hatch_pos)
+  | add(_hatch, at=_hatch_pos2)
+  | add(_sail)
+  | add(_fair_planes)
+  | add(_mast1)
+  | add(_mast2)
+  | add(_rudder_top)
+  | add(_rudder_bot)
+  | add(_stern_planes)
+  | add(_hub)
+  | add(_blades)
+  | add(_cradle_a)
+  | add(_cradle_b)
+  | add(_rail)
+
+section(sub, 16.0)
+section(sub, 28.0)

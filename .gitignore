@@ -13,9 +13,14 @@ node_modules/
 *.jpg
 *.jpeg
 *.svg
+*.sculta
 *.forma
 !benchmarks/
 !benchmarks/**
+
+# Python bytecode (kept ignored even inside benchmarks/)
+__pycache__/
+*.py[cod]
 
 # OS & editor files
 .DS_Store

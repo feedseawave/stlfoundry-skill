@@ -1,0 +1,59 @@
+{
+ "orient": {
+  "flipped": 106,
+  "edge_components": 1,
+  "nm_edges": 0,
+  "vol": 40560.02
+ },
+ "final": {
+  "ntri": 5882,
+  "nverts": 2935,
+  "ncomp": 1,
+  "comps": [
+   5882
+  ],
+  "boundary_edges": 0,
+  "holes": 0,
+  "open_loops": 0,
+  "loop_sizes": [],
+  "nm_edges": 0,
+  "dup_groups": 0,
+  "inconsistent_faces": 0,
+  "degenerate": 0,
+  "zero_area": 0,
+  "area": 9288.902,
+  "vol": 40560.02,
+  "bbox_z": [
+   0.0,
+   44.343
+  ],
+  "spikes": 0,
+  "WT": "ok"
+ },
+ "seconds": 4.96,
+ "reread": {
+  "ntri": 5882,
+  "nverts": 2935,
+  "ncomp": 1,
+  "comps": [
+   5882
+  ],
+  "boundary_edges": 0,
+  "holes": 0,
+  "open_loops": 0,
+  "loop_sizes": [],
+  "nm_edges": 0,
+  "dup_groups": 0,
+  "inconsistent_faces": 0,
+  "degenerate": 0,
+  "zero_area": 0,
+  "area": 9288.902,
+  "vol": 40560.02,
+  "bbox_z": [
+   0.0,
+   44.343
+  ],
+  "spikes": 0,
+  "WT": "ok"
+ }
+}

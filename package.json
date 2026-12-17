@@ -1,31 +1,35 @@
 {
-  "name": "forma-3d-skill",
-  "version": "1.0.0",
-  "description": "Zero-GPU headless 3D STL modeling & 2D line-art-to-STL Agent Skill powered by Forma WASM.",
+  "name": "stlfoundry-skill",
+  "version": "1.1.0",
+  "description": "Zero-GPU headless 3D STL modeling, 2D line-art-to-STL, and offline 3D scan repair Agent Skill powered by Sculta WASM.",
   "license": "GPL-3.0-or-later",
   "author": "feedseawave",
   "type": "module",
   "bin": {
-    "forma-cli": "./bin/forma-cli.mjs",
-    "sketch2forma": "./bin/sketch2forma.mjs"
+    "sculta-cli": "./bin/sculta-cli.mjs",
+    "sketch2sculta": "./bin/sketch2sculta.mjs",
+    "mesh-repair": "./bin/mesh-repair.mjs"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/feedseawave/forma-3d-skill.git"
+    "url": "git+https://github.com/feedseawave/stlfoundry-skill.git"
   },
-  "homepage": "https://github.com/feedseawave/forma-3d-skill#readme",
+  "homepage": "https://github.com/feedseawave/stlfoundry-skill#readme",
   "bugs": {
-    "url": "https://github.com/feedseawave/forma-3d-skill/issues"
+    "url": "https://github.com/feedseawave/stlfoundry-skill/issues"
   },
   "keywords": [
     "agent-skill",
-    "forma",
+    "stlfoundry",
+    "sculta",
     "3d-modeling",
     "stl",
     "cad",
     "csg",
     "wasm",
     "line-art",
+    "mesh-repair",
+    "scan-repair",
     "3d-printing",
     "ai-agents"
   ],
@@ -33,6 +37,6 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
-    "forma-3d": "^0.4.5"
+    "sculta-3d": "^0.4.7"
   }
 }

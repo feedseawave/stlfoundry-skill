@@ -1,0 +1,162 @@
+{
+  "V": 11954,
+  "E": 35856,
+  "F": 23904,
+  "degenerate_faces": 0,
+  "open_or_nonmanifold_edges": 0,
+  "inconsistent_directed_edges": 0,
+  "edge_incidence_counts": [
+    2
+  ],
+  "components": 1,
+  "watertight": true,
+  "euler_characteristic": 2,
+  "genus": 0.0,
+  "volume": 54206.713065712094,
+  "area": 44881.68285367395,
+  "bbox_min": [
+    -37.66045,
+    -37.66045,
+    0.0
+  ],
+  "bbox_max": [
+    37.66045,
+    37.66045,
+    120.0
+  ],
+  "bbox_size": [
+    75.3209,
+    75.3209,
+    120.0
+  ],
+  "slices": [
+    {
+      "z": 0.9,
+      "loops": 1,
+      "segments": 144,
+      "loop_bbox": [
+        [
+          -11.8292,
+          -11.8292,
+          11.8292,
+          11.8292
+        ]
+      ],
+      "loop_seg_counts": [
+        144
+      ]
+    },
+    {
+      "z": 2.3,
+      "loops": 1,
+      "segments": 144,
+      "loop_bbox": [
+        [
+          -17.1756,
+          -17.1756,
+          17.1756,
+          17.1756
+        ]
+      ],
+      "loop_seg_counts": [
+        144
+      ]
+    },
+    {
+      "z": 2.7,
+      "loops": 2,
+      "segments": 288,
+      "loop_bbox": [
+        [
+          -18.1578,
+          -18.1578,
+          18.1578,
+          18.1578
+        ],
+        [
+          -11.6635,
+          -11.6635,
+          11.6635,
+          11.6635
+        ]
+      ],
+      "loop_seg_counts": [
+        144,
+        144
+      ]
+    },
+    {
+      "z": 60.0,
+      "loops": 2,
+      "segments": 288,
+      "loop_bbox": [
+        [
+          -35.1846,
+          -35.1846,
+          35.1846,
+          35.1846
+        ],
+        [
+          -32.5956,
+          -32.5956,
+          32.5956,
+          32.5956
+        ]
+      ],
+      "loop_seg_counts": [
+        144,
+        144
+      ]
+    },
+    {
+      "z": 119.5,
+      "loops": 2,
+      "segments": 288,
+      "loop_bbox": [
+        [
+          -17.4699,
+          -17.4699,
+          17.4699,
+          17.4699
+        ],
+        [
+          -11.0089,
+          -11.0089,
+          11.0089,
+          11.0089
+        ]
+      ],
+      "loop_seg_counts": [
+        144,
+        144
+      ]
+    }
+  ],
+  "raw_triangles": 23904,
+  "wall_thickness_mm": {
+    "target": 2.5,
+    "normal_min": 2.4999999999999973,
+    "normal_max": 2.500000000000003,
+    "horizontal_min": 2.5003664624516126,
+    "horizontal_max": 6.628093772324355
+  },
+  "outer_radius_at": {
+    "z=0": 0.0,
+    "z=60": 35.18535887832897,
+    "z=120": 16.306620209059233
+  },
+  "inner_radius_at": {
+    "z=2.5": 11.072570102299458,
+    "z=60": 32.60707356330815,
+    "z=120": 10.161489601662687
+  },
+  "open_top_rim_outer_radius_mm": 16.306620209059233,
+  "open_top_rim_inner_radius_mm": 10.161489601662687,
+  "bottom_thickness_mm": 2.5,
+  "scale_mm_per_px": 0.2787456445993031,
+  "rim_pixel_y": 52.0,
+  "bottom_tip_pixel_y": 482.5,
+  "segments": 72,
+  "profile_points": 168,
+  "elapsed_s": 3.8870983123779297
+}

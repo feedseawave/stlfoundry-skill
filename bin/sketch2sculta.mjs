@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * sketch2forma.mjs — Zero-dependency 2D line-art / sketch to Forma-Pipe converter.
+ * sketch2sculta.mjs — Zero-dependency 2D line-art / sketch to Sculta-Pipe converter.
  * Converts PNG / JPG / BMP / SVG 2D line-art or silhouettes into clean, watertight
- * `extrude2d(..., holes=[...])` or `revolve([...])` Forma-Pipe scripts.
+ * `extrude2d(..., holes=[...])` or `revolve([...])` Sculta-Pipe scripts.
  *
  * Cross-platform: PNG & SVG are decoded purely in Node.js; JPG/BMP use built-in OS tools
  * (Windows System.Drawing, macOS sips, or Linux ImageMagick when installed).
@@ -20,16 +20,18 @@ class UsageError extends Error {}
 
 function printHelp() {
   process.stdout.write(
-    `sketch2forma — Convert 2D line-art / sketch (PNG, JPG, BMP, SVG) to Forma-Pipe (.forma)\n\n` +
+    `sketch2sculta — Convert 2D line-art / sketch (PNG, JPG, BMP, SVG) to Sculta-Pipe (.sculta)\n\n` +
       `USAGE:\n` +
-      `  node sketch2forma.mjs <input.(png|jpg|jpeg|bmp|svg)> [options]\n\n` +
+      `  node bin/sketch2sculta.mjs <input.(png|jpg|jpeg|bmp|svg)> [options]\n\n` +
       `OPTIONS:\n` +
-      `  --out, -o FILE          Write generated .forma script to FILE (default: stdout)\n` +
-      `  --name IDENT            Forma part variable name (default: sketch_part)\n` +
+      `  --out, -o FILE          Write generated .sculta script to FILE (default: stdout)\n` +
+      `  --name IDENT            Sculta part variable name (default: sketch_part)\n` +
       `  --width MM              Target outer width in mm (default: 80)\n` +
       `  --height MM             Target outer height in mm (preserves aspect ratio)\n` +
       `  --thickness, -t MM      Extrusion thickness in mm (default: 6)\n` +
       `  --revolve               Generate lathe revolve([(r,z),...]) from right-half profile\n` +
+      `  --open-top              With --revolve: trim a flat/gently arched closed top cap at the rim\n` +
+      `                          shoulder so '| shell(t, open_top=true)' opens the full mouth\n` +
       `  --mode MODE             auto | lineart | silhouette (default: auto)\n` +
       `  --threshold N           Grayscale ink threshold 0..255 (default: auto Otsu)\n` +
       `  --invert                Invert brightness (for white lines on black background)\n` +
@@ -50,6 +52,7 @@ function parseArgs(argv) {
     height: null,
     thickness: 6,
     revolve: false,
+    openTop: false,
     mode: "auto",
     threshold: null,
     invert: false,
@@ -93,6 +96,8 @@ function parseArgs(argv) {
       opts.thickness = needNum(i++, a, 0.1);
     } else if (a === "--revolve") {
       opts.revolve = true;
+    } else if (a === "--open-top") {
+      opts.openTop = true;
     } else if (a === "--mode") {
       opts.mode = needVal(i++, a).toLowerCase();
       if (!["auto", "lineart", "silhouette"].includes(opts.mode)) {
@@ -123,6 +128,9 @@ function parseArgs(argv) {
 
   if (!opts.input) throw new UsageError("missing input image or SVG file path");
   if (!existsSync(opts.input)) throw new Error(`input file not found: ${opts.input}`);
+  if (opts.openTop && !opts.revolve) {
+    throw new UsageError("--open-top can only be used together with --revolve");
+  }
   if (opts.width == null && opts.height == null) {
     if (opts.revolve) opts.height = 100;
     else opts.width = 80;
@@ -248,7 +256,7 @@ function tryDecodePngToGray(buf) {
 }
 
 async function convertViaOsRasterTool(inputPath, maxDim) {
-  const tmpPng = join(tmpdir(), `sketch2forma_${process.pid}_${Date.now()}.png`);
+  const tmpPng = join(tmpdir(), `sketch2sculta_${process.pid}_${Date.now()}.png`);
   try {
     if (process.platform === "win32") {
       const psScript = `
@@ -1059,7 +1067,7 @@ async function extractSvgLoops(svgPath) {
 }
 
 // ============================================================================
-// Hierarchy Classification & Forma-Pipe Code Generation
+// Hierarchy Classification & Sculta-Pipe Code Generation
 // ============================================================================
 
 function normalizeAndGroupLoops(rawLoops, opts, isRaster) {
@@ -1126,11 +1134,28 @@ function normalizeAndGroupLoops(rawLoops, opts, isRaster) {
     }
   }
 
+  if (shapes.length === 0) {
+    throw new Error("no valid outer contours remained after simplification and area filtering");
+  }
+
+  // Re-normalize uniformly after RDP simplification and short-edge pruning so --width/--height is exact
+  const postBBox = computeBBox(shapes.map((s) => s.outer));
+  if (postBBox.w > 1e-6 && postBBox.h > 1e-6) {
+    const rescale = opts.width != null ? opts.width / postBBox.w : opts.height / postBBox.h;
+    const rcx = (postBBox.minX + postBBox.maxX) / 2;
+    const rcy = (postBBox.minY + postBBox.maxY) / 2;
+    const remap = ([x, y]) => [(x - rcx) * rescale, (y - rcy) * rescale];
+    for (const sh of shapes) {
+      sh.outer = sh.outer.map(remap);
+      sh.holes = sh.holes.map((h) => h.map(remap));
+    }
+  }
+
   const finalBBox = computeBBox(shapes.map((s) => s.outer));
   return { shapes, bbox: finalBBox };
 }
 
-function buildRevolveProfile(outerLoop, targetHeight, simplifyEps) {
+function buildRevolveProfile(outerLoop, targetHeight, simplifyEps, openTop = false) {
   // Take right-half profile (x >= 0) from bottom z=0 to top z=targetHeight
   const bbox = computeBBox([outerLoop]);
   const scale = targetHeight / bbox.h;
@@ -1161,22 +1186,59 @@ function buildRevolveProfile(outerLoop, targetHeight, simplifyEps) {
 
   let profile = chosen.map(([x, z]) => [Math.max(0, x), z]);
   profile = rdpOpen(profile, simplifyEps);
-  // Ensure bottom & top cleanly close toward r=0 if close to axis, and avoid duplicate consecutive points
+  // Avoid duplicate consecutive points
   const cleaned = [];
   for (const p of profile) {
     if (cleaned.length === 0 || Math.hypot(p[0] - cleaned[cleaned.length - 1][0], p[1] - cleaned[cleaned.length - 1][1]) > 0.05) {
-      cleaned.push(p);
+      cleaned.push([p[0], p[1]]);
     }
   }
+
+  let trimmedCapPts = 0;
+  let rimR = cleaned[cleaned.length - 1]?.[0] ?? 0;
+  if (openTop && cleaned.length >= 3) {
+    const topZ = cleaned[cleaned.length - 1][1];
+    const minRimZ = topZ * 0.88;
+    // Walk backward from the apex and strip a flat or gently arched inward closing stroke
+    // (|dz/dr| <= 0.75, i.e. <= ~37 deg from horizontal) inside the top 12% of height.
+    while (cleaned.length > 2) {
+      const cur = cleaned[cleaned.length - 1];
+      const prev = cleaned[cleaned.length - 2];
+      const dr = prev[0] - cur[0];
+      const dz = cur[1] - prev[1];
+      if (dr > 1e-4 && prev[1] >= minRimZ && dz >= -0.25 && Math.abs(dz) / dr <= 0.75) {
+        cleaned.pop();
+        trimmedCapPts++;
+      } else {
+        break;
+      }
+    }
+    // Rescale uniformly back to exact targetHeight after trimming the closed cap
+    const newTopZ = cleaned[cleaned.length - 1][1];
+    if (newTopZ > 1e-6 && Math.abs(newTopZ - targetHeight) > 1e-6) {
+      const s = targetHeight / newTopZ;
+      for (const p of cleaned) {
+        p[0] *= s;
+        p[1] *= s;
+      }
+    }
+    cleaned[cleaned.length - 1][1] = targetHeight;
+    rimR = cleaned[cleaned.length - 1][0];
+    // Close cleanly on the axis at z=0 and z=targetHeight so revolve() produces a crisp flat rim
+    // with zero open-profile warnings and `shell(t, open_top=true)` removes the full circular mouth.
+    if (cleaned[0][0] > 0.05) cleaned.unshift([0, 0]);
+    if (rimR > 0.05) cleaned.push([0, targetHeight]);
+  }
+
   const maxR = Math.max(...cleaned.map((p) => p[0]));
-  return { profile: cleaned, maxR, height: targetHeight };
+  return { profile: cleaned, maxR, height: targetHeight, rimR, trimmedCapPts };
 }
 
 function fmtPts(pts) {
   return "[" + pts.map(([x, y]) => `(${x.toFixed(2)}, ${y.toFixed(2)})`).join(", ") + "]";
 }
 
-function generateFormaCode(opts, result, meta) {
+function generateScultaCode(opts, result, meta) {
   const lines = [];
   lines.push(`units("mm")`);
   lines.push(
@@ -1184,13 +1246,18 @@ function generateFormaCode(opts, result, meta) {
   );
 
   if (opts.revolve) {
-    const rev = buildRevolveProfile(result.shapes[0].outer, opts.height ?? result.bbox.h, opts.simplify);
-    lines.push(`# Revolve envelope: max_diam=${(rev.maxR * 2).toFixed(2)} mm, height=${rev.height.toFixed(2)} mm`);
+    const rev = buildRevolveProfile(result.shapes[0].outer, opts.height ?? result.bbox.h, opts.simplify, opts.openTop);
+    const rimNote = opts.openTop ? `, rim_diam=${(rev.rimR * 2).toFixed(2)} mm (open-top)` : "";
+    lines.push(`# Revolve envelope: max_diam=${(rev.maxR * 2).toFixed(2)} mm, height=${rev.height.toFixed(2)} mm${rimNote}`);
+    if (opts.openTop) {
+      lines.push(`# Tip: add '| shell(2.5, open_top=true)' before mat() to hollow the vessel through the full top rim`);
+    }
     lines.push(`_profile = ${fmtPts(rev.profile)}`);
     lines.push(`${opts.name} = revolve(_profile, segs=48)`);
     lines.push(`  | mat("sketch", color=(0.76, 0.78, 0.82), metallic=0.35, roughness=0.40)`);
     lines.push(`section(${opts.name}, ${(rev.height / 2).toFixed(2)})`);
-    return { code: lines.join("\n") + "\n", summary: `revolve pts=${rev.profile.length} max_r=${rev.maxR.toFixed(2)}mm h=${rev.height.toFixed(2)}mm` };
+    const openSummary = opts.openTop ? ` rim_r=${rev.rimR.toFixed(2)}mm trimmed=${rev.trimmedCapPts}` : "";
+    return { code: lines.join("\n") + "\n", summary: `revolve pts=${rev.profile.length} max_r=${rev.maxR.toFixed(2)}mm h=${rev.height.toFixed(2)}mm${openSummary}` };
   }
 
   lines.push(
@@ -1319,7 +1386,7 @@ async function main() {
   }
 
   const grouped = normalizeAndGroupLoops(rawLoops, opts, isRaster);
-  const { code, summary } = generateFormaCode(opts, grouped, meta);
+  const { code, summary } = generateScultaCode(opts, grouped, meta);
 
   if (opts.out) {
     const dir = dirname(opts.out);

@@ -1,0 +1,78 @@
+units("mm")
+
+# ============ Ohio-class SSBN (simplified display model, 300mm) ============
+# x = bow(-150) -> stern(+150), y = port(-) -> starboard(+), z up
+# Hull axis at z=12 (lifted to lie flat on the bed); display cradles provide flat bed contact.
+
+# --- Hull: revolve profile (r, z) around z-axis, then rotate to lie along x ---
+_hull = revolve([(0.2,-149.5),(5,-135),(9,-120),(11,-100),(11.8,-75),(12,-50),
+                 (12,0),(12,50),(11.5,75),(10,100),(7.5,120),(4,135),(1.5,150)], segs=32)
+  | rot(0,90,0)
+  | move(0,0,12)
+  | mat("hull", color=(0.24,0.27,0.31), metallic=0.2, roughness=0.55)
+
+# --- Missile hump: 6-section loft; bottom layers follow the hull arc (trapezoid widths) ---
+_hump = loft([
+  (23.0, [(-8,-3.2),(8,-3.2),(8,3.2),(-8,3.2)]),
+  (23.1, [(-15,-4.3),(40,-4.3),(40,4.3),(-15,4.3)]),
+  (23.2, [(-15,-4.2),(65,-3.6),(65,3.6),(-15,4.2)]),
+  (23.3, [(-15,-4.1),(75,-2.0),(75,2.0),(-15,4.1)]),
+  (25.1, [(0,-5.2),(75,-3.4),(75,3.4),(0,5.2)]),
+  (27.3, [(55,-2.6),(70,-2.6),(70,2.6),(55,2.6)]),
+], segs=16)
+  | mat("hump", color=(0.40,0.43,0.48), metallic=0.2, roughness=0.5)
+
+# --- Sail (conning tower): teardrop outline, beveled, sunk 0.8mm into hull ---
+_sail = extrude2d([(-45,0),(-52,-1.8),(-60,-3.5),(-69,-4),(-74,-2.8),(-74,2.8),
+                   (-69,4),(-60,3.5),(-52,1.8)], 23.2, 32.2)
+  | bevel(vertical, 0.8, segs=2)
+  | mat("sail", color=(0.62,0.64,0.68), metallic=0.2, roughness=0.45)
+
+# --- Tail fins: upper vertical rudder (swept, in xz plane, sunk into tail cone) ---
+_rudder = extrude2d([(0,0),(30,0),(23,8),(5,8)], 0, 1.6)
+  | rot(90,0,0)
+  | move(115,0.8,15.8)
+  | mat("fin", color=(0.55,0.57,0.61), metallic=0.2, roughness=0.45)
+
+# --- Tail planes (port/starboard), swept, sunk into hull (cantilever beyond hull is intentional) ---
+_planeL = extrude2d([(0,0),(22,0),(16,9),(5,9)], 0, 1.6)
+  | move(118,-10,15.9)
+  | mat("fin", color=(0.55,0.57,0.61), metallic=0.2, roughness=0.45)
+_planeR = extrude2d([(0,0),(22,0),(16,9),(5,9)], 0, 1.6)
+  | move(118,1,15.9)
+  | mat("fin", color=(0.55,0.57,0.61), metallic=0.2, roughness=0.45)
+
+# --- 7-blade propeller: star-shaped extrusion rotated into yz plane + hub ---
+_prop_p = [(4.5,0),(1.351,0.651),(2.806,3.518),(0.334,1.462),(-1.001,4.387),
+           (-0.935,1.173),(-4.054,1.952),(-1.5,0),(-4.054,-1.952),(-0.935,-1.173),
+           (-1.001,-4.387),(0.334,-1.462),(2.806,-3.518),(1.351,-0.651)]
+_prop = extrude2d(_prop_p, 0, 3)
+  | rot(0,90,0)
+  | move(150,0,12)
+  | mat("prop", color=(0.80,0.66,0.30), metallic=0.7, roughness=0.3)
+_hub = cyl(1.4, 9, axis=x)
+  | move(148.5,0,12)
+  | mat("hub", color=(0.70,0.58,0.26), metallic=0.7, roughness=0.3)
+
+# --- Display base: full-length plinth with hull-shaped trough (cutter = hull profile - 0.3mm) ---
+_base = box(305, 26, 12.5, z0=0) | move(-2,0,0)
+_cutter = revolve([(0.05,-149.5),(4.7,-135),(8.7,-120),(10.7,-100),(11.5,-75),(11.7,-50),
+                   (11.7,0),(11.7,50),(11.2,75),(9.7,100),(7.2,120),(3.7,135),(1.2,150)], segs=32)
+  | rot(0,90,0)
+  | move(0,0,12)
+_base = _base
+  | cut(_cutter)
+  | mat("base", color=(0.34,0.30,0.26), metallic=0.1, roughness=0.6)
+
+# --- Merge into one printable solid ---
+sub = _hull
+  | add(_hump)
+  | add(_sail)
+  | add(_rudder)
+  | add(_planeL)
+  | add(_planeR)
+  | add(_prop)
+  | add(_hub)
+  | add(_base)
+
+section(sub, 24.0)

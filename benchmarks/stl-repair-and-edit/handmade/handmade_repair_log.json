@@ -1,0 +1,143 @@
+{
+ "before": {
+  "ntri": 5305,
+  "nverts": 2680,
+  "ncomp": 5,
+  "comps": [
+   5289,
+   4,
+   4,
+   4,
+   4
+  ],
+  "boundary_edges": 59,
+  "holes": 3,
+  "open_loops": 2,
+  "loop_sizes": [
+   24,
+   17,
+   13
+  ],
+  "nm_edges": 24,
+  "dup_groups": 8,
+  "inconsistent_faces": 24,
+  "degenerate": 0,
+  "zero_area": 0,
+  "area": 6076.213,
+  "vol": 34037.675,
+  "bbox_z": [
+   -0.179,
+   44.179
+  ],
+  "spikes": 3,
+  "WT": "fail"
+ },
+ "removed_island_faces": 16,
+ "removed_islands": 4,
+ "removed_dup_faces": 8,
+ "after_clean": {
+  "ntri": 5281,
+  "nverts": 2664,
+  "ncomp": 1,
+  "comps": [
+   5281
+  ],
+  "boundary_edges": 59,
+  "holes": 3,
+  "open_loops": 2,
+  "loop_sizes": [
+   24,
+   17,
+   13
+  ],
+  "nm_edges": 0,
+  "dup_groups": 0,
+  "inconsistent_faces": 24,
+  "degenerate": 0,
+  "zero_area": 0,
+  "area": 6024.542,
+  "vol": 33982.988,
+  "bbox_z": [
+   -0.179,
+   44.179
+  ],
+  "spikes": 3,
+  "WT": "fail"
+ },
+ "orient_flipped": 6,
+ "edge_components": 1,
+ "nm_edges_after_dedup": 0,
+ "spike_face_removed": 44,
+ "spike_verts": [
+  0,
+  1,
+  890,
+  1778,
+  2303,
+  2634,
+  2663
+ ],
+ "after_spikes": {
+  "ntri": 5237,
+  "nverts": 2656,
+  "ncomp": 1,
+  "comps": [
+   5237
+  ],
+  "boundary_edges": 97,
+  "holes": 8,
+  "open_loops": 1,
+  "loop_sizes": [
+   24,
+   20,
+   17,
+   11,
+   6,
+   6,
+   4,
+   4
+  ],
+  "nm_edges": 0,
+  "dup_groups": 0,
+  "inconsistent_faces": 0,
+  "degenerate": 0,
+  "zero_area": 0,
+  "area": 5574.513,
+  "vol": 33112.385,
+  "bbox_z": [
+   -0.179,
+   44.179
+  ],
+  "spikes": 0,
+  "WT": "fail"
+ },
+ "hole_edges_filled": 97,
+ "holes_filled": 13,
+ "bottom_verts_flattened": 138,
+ "after": {
+  "ntri": 5334,
+  "nverts": 2669,
+  "ncomp": 1,
+  "comps": [
+   5334
+  ],
+  "boundary_edges": 0,
+  "holes": 0,
+  "open_loops": 0,
+  "loop_sizes": [],
+  "nm_edges": 0,
+  "dup_groups": 0,
+  "inconsistent_faces": 0,
+  "degenerate": 0,
+  "zero_area": 0,
+  "area": 5858.797,
+  "vol": 34613.305,
+  "bbox_z": [
+   0.0,
+   44.343
+  ],
+  "spikes": 0,
+  "WT": "ok"
+ },
+ "seconds": 1.2
+}

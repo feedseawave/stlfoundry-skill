@@ -1,0 +1,8 @@
+units("mm")
+# Source: vase_profile.png | mode=lineart | shapes=1 | total_holes=0
+# Revolve envelope: max_diam=74.83 mm, height=120.00 mm
+_profile = [(0.00, 0.00), (9.15, 0.00), (17.46, 1.94), (20.44, 3.95), (24.60, 9.58), (29.38, 18.29), (34.09, 29.65), (37.14, 39.63), (37.41, 47.94), (36.58, 53.21), (33.81, 64.02), (29.65, 75.66), (26.81, 79.75), (13.93, 92.08), (11.64, 95.61), (11.64, 98.38), (12.47, 100.88), (18.85, 113.35), (19.40, 117.23), (16.91, 118.89), (6.37, 120.00)]
+sketch_part = revolve(_profile, segs=48)
+  | shell(2.5, open_top=true)
+  | mat("sketch", color=(0.76, 0.78, 0.82), metallic=0.35, roughness=0.40)
+section(sketch_part, 60.00)
